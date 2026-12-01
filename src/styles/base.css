@@ -1,0 +1,221 @@
+/* Tokens, reset and shared primitives. One accent hue only: everything that glows is amber. */
+
+:root {
+  color-scheme: dark;
+
+  /* Chassis and panels: depth comes from gradients and shadows, never from colour. */
+  --chassis: #0a0a0c;
+  --panel-lo: #141417;
+  --panel-hi: #1b1b1f;
+  --well: #050506;
+  --rubber-lo: #1c1c21;
+  --rubber-hi: #2a2a30;
+  --edge-light: rgba(255, 255, 255, 0.08);
+  --edge-dark: rgba(0, 0, 0, 0.7);
+
+  /* Engraved legends (neutral, ≥ 4.5:1 on the panels). */
+  --legend: #b6b6bf;
+  --legend-dim: #92929c;
+  --tick: rgba(255, 255, 255, 0.26);
+
+  /* The single accent. */
+  --accent: #ffb020;
+  --accent-rgb: 255, 176, 32;
+  --accent-soft: #c08a22;
+  --accent-off: #2a2010;
+  --lcd: #0b0905;
+
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, monospace;
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+
+  --hit: 44px;
+  --t-fast: 140ms;
+  --t-med: 220ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+  background: var(--chassis);
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-color: #2a2a30 var(--chassis);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--chassis);
+  color: var(--legend);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.35;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: rgba(var(--accent-rgb), 0.3);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+/* ── Anodised plate ─────────────────────────────────────────────────────── */
+
+.plate {
+  position: relative;
+  border-radius: 10px;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--panel-hi), var(--panel-lo));
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 1px 0 var(--edge-light),
+    inset 0 -1px 0 var(--edge-dark),
+    0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Four small screws in the corners of a plate. */
+.screws::before {
+  --screw: radial-gradient(circle, #3b3b43 0 1.1px, #17171a 1.5px 3px, #000 3.4px 4px, transparent 4.4px);
+  content: '';
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  background:
+    var(--screw) 0 0 / 9px 9px no-repeat,
+    var(--screw) 100% 0 / 9px 9px no-repeat,
+    var(--screw) 0 100% / 9px 9px no-repeat,
+    var(--screw) 100% 100% / 9px 9px no-repeat;
+}
+
+/* ── Recessed LCD window ────────────────────────────────────────────────── */
+
+.lcd {
+  border-radius: 6px;
+  background: linear-gradient(180deg, #070602, var(--lcd));
+  box-shadow:
+    inset 0 2px 6px #000,
+    inset 0 0 0 1px rgba(0, 0, 0, 0.9),
+    0 1px 0 var(--edge-light);
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(var(--accent-rgb), 0.35);
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ── Small indicator LED, alone or with a legend ────────────────────────── */
+
+.led,
+.lamp::before {
+  content: '';
+  display: block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent-off);
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 1px 1px rgba(0, 0, 0, 0.8);
+  transition:
+    background-color var(--t-med) ease,
+    box-shadow var(--t-med) ease;
+}
+
+.led[data-lit],
+.lamp[data-lit]::before {
+  background: var(--accent);
+  box-shadow:
+    0 0 0 1px #000,
+    0 0 8px rgba(var(--accent-rgb), 0.7);
+}
+
+.lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--legend-dim);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color var(--t-med) ease;
+}
+
+.lamp[data-lit] {
+  color: var(--accent);
+}
+
+/* ── Motion ─────────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

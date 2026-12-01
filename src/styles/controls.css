@@ -1,0 +1,610 @@
+/* Hardware controls: buttons, faders, knob, LED meters, switch, segmented selector, text field. */
+
+/* ── Rubber backlit button ──────────────────────────────────────────────── */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--hit);
+  min-height: var(--hit);
+  padding: 0 12px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, var(--rubber-hi), var(--rubber-lo));
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+    0 2px 3px rgba(0, 0, 0, 0.6);
+  color: var(--legend);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition:
+    color var(--t-fast) ease,
+    box-shadow var(--t-fast) ease,
+    text-shadow var(--t-fast) ease;
+}
+
+.btn:active {
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 2px 5px rgba(0, 0, 0, 0.75);
+}
+
+.btn[aria-pressed='true'],
+.btn--lit {
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(var(--accent-rgb), 0.55);
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 0 0 1px rgba(var(--accent-rgb), 0.55),
+    inset 0 0 14px rgba(var(--accent-rgb), 0.16),
+    0 0 10px rgba(var(--accent-rgb), 0.12);
+}
+
+.btn[aria-pressed='true']:active,
+.btn--lit:active {
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 0 0 1px rgba(var(--accent-rgb), 0.55),
+    inset 0 2px 6px rgba(0, 0, 0, 0.75);
+}
+
+.btn--icon {
+  flex: none;
+  width: var(--hit);
+  padding: 0;
+}
+
+.btn--wide {
+  width: 100%;
+  min-height: 48px;
+}
+
+.btn--mute {
+  width: 100%;
+  padding: 0 4px;
+}
+
+.btn--night {
+  flex-direction: column;
+  gap: 3px;
+  min-width: 56px;
+  padding: 0 6px;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+
+/* ── Fader ──────────────────────────────────────────────────────────────── */
+
+.fader {
+  --cap-len: 28px;
+  --cap-wide: 38px;
+  position: relative;
+  flex: 1 1 0;
+  border-radius: 6px;
+  /* The lane itself lets the page scroll: only the grab pad below takes the finger. */
+  touch-action: pan-y;
+  outline-offset: 1px;
+}
+
+/*
+ * The grab pad: the one part of a fader that reacts to a pointer (the handlers are bound
+ * to it in Fader.tsx). It sits above the cap and is invisible.
+ */
+.fader__grab {
+  position: absolute;
+  cursor: grab;
+}
+
+.fader[data-dragging] .fader__grab {
+  cursor: grabbing;
+}
+
+/*
+ * Vertical: a pad as wide as the lane and one full touch target tall, centred on the cap
+ * and clamped inside the lane (so it never reaches the mute button under it). It owns its
+ * gestures (the page must not scroll while the fader is dragged); the rest of the lane
+ * scrolls the page, because a scroll swipe moves up and up is "louder".
+ */
+.fader--v .fader__grab {
+  left: 0;
+  right: 0;
+  height: var(--hit);
+  bottom: clamp(
+    0px,
+    calc(var(--v) * (100% - var(--cap-len)) - (var(--hit) - var(--cap-len)) / 2),
+    calc(100% - var(--hit))
+  );
+  touch-action: none;
+}
+
+/*
+ * Horizontal (the master in portrait): the whole lane can be grabbed, since a vertical
+ * swipe does not move it. The browser keeps vertical pans for scrolling and hands over
+ * horizontal drags.
+ */
+.fader--h .fader__grab {
+  inset: 0;
+  touch-action: pan-y;
+}
+
+.fader--v {
+  min-width: var(--hit);
+  max-width: 64px;
+  min-height: 72px;
+}
+
+.fader--h {
+  flex: none;
+  min-width: 96px;
+  height: 48px;
+}
+
+.fader__slot {
+  position: absolute;
+  border-radius: 3px;
+  background: var(--well);
+  box-shadow:
+    inset 0 1px 3px #000,
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 1px 0 var(--edge-light);
+}
+
+.fader--v .fader__slot {
+  top: 5px;
+  bottom: 5px;
+  left: calc(50% - 3px);
+  width: 6px;
+}
+
+.fader--h .fader__slot {
+  left: 5px;
+  right: 5px;
+  top: calc(50% - 3px);
+  height: 6px;
+}
+
+/* Engraved scale: eleven marks on each side of the slot, aligned with the cap's index line. */
+.fader__ticks::before,
+.fader__ticks::after {
+  content: '';
+  position: absolute;
+}
+
+.fader--v .fader__ticks::before,
+.fader--v .fader__ticks::after {
+  top: calc(var(--cap-len) / 2);
+  bottom: calc(var(--cap-len) / 2 - 1px);
+  width: 7px;
+  background: linear-gradient(to bottom, var(--tick) 1px, transparent 1px) top / 100%
+    calc((100% - 1px) / 10) repeat-y;
+}
+
+.fader--v .fader__ticks::before {
+  right: calc(50% + 7px);
+}
+
+.fader--v .fader__ticks::after {
+  left: calc(50% + 7px);
+}
+
+.fader--h .fader__ticks::before,
+.fader--h .fader__ticks::after {
+  left: calc(var(--cap-len) / 2);
+  right: calc(var(--cap-len) / 2 - 1px);
+  height: 7px;
+  background: linear-gradient(to right, var(--tick) 1px, transparent 1px) left /
+    calc((100% - 1px) / 10) 100% repeat-x;
+}
+
+.fader--h .fader__ticks::before {
+  bottom: calc(50% + 7px);
+}
+
+.fader--h .fader__ticks::after {
+  top: calc(50% + 7px);
+}
+
+.fader__cap {
+  position: absolute;
+  border-radius: 4px;
+  box-shadow:
+    0 0 0 1px #000,
+    0 2px 4px rgba(0, 0, 0, 0.7),
+    0 6px 10px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+  transition: box-shadow var(--t-fast) ease;
+}
+
+.fader[data-dragging] .fader__cap {
+  box-shadow:
+    0 0 0 1px #000,
+    0 2px 4px rgba(0, 0, 0, 0.7),
+    0 6px 10px rgba(0, 0, 0, 0.45),
+    0 0 12px rgba(var(--accent-rgb), 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.fader--v .fader__cap {
+  left: 50%;
+  bottom: calc(var(--v) * (100% - var(--cap-len)));
+  width: min(var(--cap-wide), 100% - 4px);
+  height: var(--cap-len);
+  transform: translateX(-50%);
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.1) 0 1px,
+      rgba(0, 0, 0, 0.4) 1px 2px,
+      transparent 2px 4px
+    ),
+    linear-gradient(180deg, #4b4b53, #27272c 42%, #1c1c20 58%, #34343b);
+}
+
+.fader--h .fader__cap {
+  top: 50%;
+  left: calc(var(--v) * (100% - var(--cap-len)));
+  width: var(--cap-len);
+  height: var(--cap-wide);
+  transform: translateY(-50%);
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.1) 0 1px,
+      rgba(0, 0, 0, 0.4) 1px 2px,
+      transparent 2px 4px
+    ),
+    linear-gradient(90deg, #4b4b53, #27272c 42%, #1c1c20 58%, #34343b);
+}
+
+.fader__index {
+  position: absolute;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 0 7px rgba(var(--accent-rgb), 0.6);
+  transition:
+    opacity var(--t-med) ease,
+    box-shadow var(--t-med) ease;
+}
+
+.fader--v .fader__index {
+  left: 3px;
+  right: 3px;
+  top: calc(50% - 1.5px);
+  height: 3px;
+}
+
+.fader--h .fader__index {
+  top: 3px;
+  bottom: 3px;
+  left: calc(50% - 1.5px);
+  width: 3px;
+}
+
+/* ── Rotary knob ────────────────────────────────────────────────────────── */
+
+.knob {
+  position: relative;
+  flex: none;
+  width: 100%;
+  min-width: var(--hit);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.knob__ticks,
+.knob__tick {
+  position: absolute;
+  inset: 0;
+}
+
+/* Clipped so the corners of the rotated tick layers never add scrollable overflow. */
+.knob__ticks {
+  overflow: hidden;
+}
+
+.knob__tick {
+  transform: rotate(var(--a));
+}
+
+.knob__tick::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 4px;
+  border-radius: 1px;
+  background: var(--tick);
+}
+
+.knob__cap {
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 58%, rgba(0, 0, 0, 0.5) 60%, transparent 63%),
+    repeating-conic-gradient(rgba(255, 255, 255, 0.07) 0 4deg, rgba(0, 0, 0, 0.25) 4deg 8deg),
+    linear-gradient(160deg, #4a4a52, #202024 55%, #2e2e34);
+  box-shadow:
+    0 0 0 1px #000,
+    0 3px 6px rgba(0, 0, 0, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+  transition: box-shadow var(--t-fast) ease;
+}
+
+.knob[data-dragging] .knob__cap {
+  box-shadow:
+    0 0 0 1px #000,
+    0 3px 6px rgba(0, 0, 0, 0.75),
+    0 0 12px rgba(var(--accent-rgb), 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+}
+
+/* Only the index mark turns: the machined highlights stay put, like light on a real knob. */
+.knob__pointer {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--angle));
+}
+
+.knob__pointer::after {
+  content: '';
+  position: absolute;
+  top: 8%;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 30%;
+  border-radius: 1.5px;
+  background: var(--accent);
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 0 6px rgba(var(--accent-rgb), 0.6);
+}
+
+/* ── LED meter ──────────────────────────────────────────────────────────── */
+
+.meter {
+  display: flex;
+  flex: none;
+  flex-direction: column-reverse;
+  gap: 2px;
+  width: 10px;
+  padding: 3px 2px;
+  border-radius: 3px;
+  background: var(--well);
+  box-shadow:
+    inset 0 1px 2px #000,
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 1px 0 var(--edge-light);
+}
+
+.meter__seg {
+  flex: 1 1 0;
+  min-width: 2px;
+  min-height: 2px;
+  border-radius: 1px;
+  background: var(--accent-off);
+  /* No transition here: the meter loop already applies the ballistics (and a hysteresis),
+     and a fade on 84 segments that toggle many times a second keeps the browser painting
+     on nearly every frame. */
+}
+
+/* Same hue at every level: higher segments are simply brighter. */
+.meter__seg.is-on {
+  background: var(--accent);
+  opacity: calc(0.5 + 0.5 * var(--k));
+}
+
+.meter__seg.is-on[data-hot] {
+  box-shadow: 0 0 6px rgba(var(--accent-rgb), 0.75);
+}
+
+/* ── Switch ─────────────────────────────────────────────────────────────── */
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 7px;
+  color: var(--legend);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.switch__track {
+  position: relative;
+  flex: none;
+  width: 56px;
+  height: 30px;
+  border-radius: 15px;
+  background: var(--well);
+  box-shadow:
+    inset 0 2px 4px #000,
+    0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 1px 0 var(--edge-light);
+  transition: box-shadow var(--t-med) ease;
+}
+
+.switch__thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(160deg, #4a4a52, #222226 60%, #2e2e34);
+  box-shadow:
+    0 0 0 1px #000,
+    0 2px 3px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.switch__thumb::after {
+  content: '';
+  position: absolute;
+  inset: 9px;
+  border-radius: 50%;
+  background: var(--accent-off);
+  transition:
+    background-color var(--t-med) ease,
+    box-shadow var(--t-med) ease;
+}
+
+.switch[aria-checked='true'] .switch__track {
+  box-shadow:
+    inset 0 2px 4px #000,
+    inset 0 0 0 1px rgba(var(--accent-rgb), 0.5),
+    inset 0 0 10px rgba(var(--accent-rgb), 0.2),
+    0 0 0 1px rgba(0, 0, 0, 0.7);
+}
+
+/* The thumb changes side without sliding: only light is animated here. */
+.switch[aria-checked='true'] .switch__thumb {
+  left: 29px;
+}
+
+.switch[aria-checked='true'] .switch__thumb::after {
+  background: var(--accent);
+  box-shadow: 0 0 6px rgba(var(--accent-rgb), 0.7);
+}
+
+/* ── Segmented selector (radio group) ───────────────────────────────────── */
+
+.segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--well);
+  box-shadow:
+    inset 0 2px 4px #000,
+    0 1px 0 var(--edge-light);
+}
+
+.seg {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+
+.seg__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.seg__face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 100%;
+  min-height: 56px;
+  padding: 4px 2px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, var(--rubber-hi), var(--rubber-lo));
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+  color: var(--legend);
+  transition:
+    color var(--t-fast) ease,
+    box-shadow var(--t-fast) ease,
+    text-shadow var(--t-fast) ease;
+}
+
+.seg__value {
+  font-size: 18px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg__unit {
+  color: var(--legend-dim);
+  font-size: 10px;
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+  transition: color var(--t-fast) ease;
+}
+
+.seg__input:checked + .seg__face {
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(var(--accent-rgb), 0.55);
+  box-shadow:
+    0 0 0 1px #000,
+    inset 0 0 0 1px rgba(var(--accent-rgb), 0.55),
+    inset 0 0 14px rgba(var(--accent-rgb), 0.16);
+}
+
+.seg__input:checked + .seg__face .seg__unit {
+  color: var(--accent-soft);
+}
+
+.seg__input:focus-visible + .seg__face {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Text field (looks like an editable LCD line) ───────────────────────── */
+
+.field {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #070602, var(--lcd));
+  box-shadow:
+    inset 0 2px 6px #000,
+    inset 0 0 0 1px rgba(var(--accent-rgb), 0.35),
+    0 1px 0 var(--edge-light);
+  color: var(--accent);
+  caret-color: var(--accent);
+  font-family: inherit;
+  /* 16px keeps iOS Safari from zooming the page when the field takes focus. */
+  font-size: 16px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.field::placeholder {
+  color: var(--accent-soft);
+  opacity: 0.85;
+}
+
+.field[aria-invalid='true'] {
+  box-shadow:
+    inset 0 2px 6px #000,
+    inset 0 0 0 2px var(--accent),
+    0 1px 0 var(--edge-light);
+}

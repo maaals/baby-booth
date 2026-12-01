@@ -1,0 +1,135 @@
+/* Night mode: a true-black screen with a very dim readout. Low luminance is intentional here. */
+
+html.is-night,
+html.is-night body {
+  background: #000;
+  overflow: hidden;
+}
+
+.night {
+  --night-ink: #6e4708;
+  --night-ink-dim: #4a3006;
+  --night-line: #3a2606;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--safe-t) + 24px) calc(var(--safe-r) + 24px) calc(var(--safe-b) + 24px)
+    calc(var(--safe-l) + 24px);
+  background: #000;
+  color: var(--night-ink);
+  outline: none;
+  touch-action: manipulation;
+  animation: night-in 400ms ease both;
+}
+
+@keyframes night-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Burn-in protection: the whole group moves one pixel every few seconds (see NightMode.tsx).
+   No transition on purpose: a glide would keep the screen redrawing at full rate. */
+.night__drift {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 36px;
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
+}
+
+.night__clock {
+  font-size: clamp(48px, 17vw, 88px);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
+.night__clock--text {
+  color: var(--night-ink-dim);
+  font-size: 20px;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+}
+
+.night__stop {
+  min-width: 144px;
+  min-height: 76px;
+  padding: 0 24px;
+  border: 1px solid var(--night-line);
+  border-radius: 16px;
+  background: #040301;
+  color: var(--night-ink);
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  text-transform: uppercase;
+  transition:
+    border-color var(--t-fast) ease,
+    background-color var(--t-fast) ease;
+}
+
+.night__stop:active {
+  border-color: var(--night-ink);
+  background: #0a0702;
+}
+
+.night :focus-visible {
+  outline: 1px solid var(--night-ink);
+  outline-offset: 6px;
+}
+
+/* The only clue to the way out that keeps the sound on: as legible as the clock, no brighter. */
+.night__hint {
+  color: var(--night-ink);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+/* Reachable by screen readers and the Tab key; drawn only while it has keyboard focus. */
+.night__back {
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  min-width: 144px;
+  min-height: var(--hit);
+  margin-top: 16px;
+  padding: 0 16px;
+  border: 1px solid var(--night-line);
+  border-radius: 12px;
+  background: #040301;
+  color: var(--night-ink);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.night__back:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (orientation: landscape) and (max-height: 420px) {
+  .night__drift {
+    gap: 20px;
+  }
+
+  .night__clock {
+    font-size: clamp(44px, 20vh, 72px);
+  }
+
+  .night__stop {
+    min-height: 60px;
+  }
+}

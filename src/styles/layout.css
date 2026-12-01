@@ -1,0 +1,603 @@
+/* The desk: status bar, six channel strips, master section. Portrait first. */
+
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.desk {
+  --pad: 10px;
+  /* How much of the first rack panel shows under the console, hinting that the page scrolls. */
+  --peek: 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 540px;
+  margin: 0 auto;
+  padding: calc(var(--safe-t) + 8px) calc(var(--safe-r) + var(--pad)) calc(var(--safe-b) + 20px)
+    calc(var(--safe-l) + var(--pad));
+}
+
+.desk--power-on {
+  animation: power-on 900ms ease-out both;
+}
+
+/* Coming back from night mode: the desk fades up from black instead of appearing at once. */
+.desk--wake {
+  animation: power-on 400ms ease-out;
+}
+
+@keyframes power-on {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* While night mode is on the desk stays mounted (scroll position, focus target) but paints nothing. */
+.app[data-night] .desk,
+.app[data-night] .alert {
+  visibility: hidden;
+}
+
+/* ── Console: fills the first screen so display, mixer and Play need no scrolling ── */
+
+.console {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'top'
+    'mixer'
+    'master';
+  gap: 8px;
+  height: calc(100vh - 8px - var(--peek));
+  height: calc(100dvh - var(--safe-t) - var(--safe-b) - 8px - var(--peek));
+  min-height: 540px;
+  max-height: 820px;
+}
+
+/* ── Top bar ────────────────────────────────────────────────────────────── */
+
+.topbar {
+  grid-area: top;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'brand brand'
+    'status night';
+  gap: 5px 8px;
+  align-items: stretch;
+  min-width: 0;
+}
+
+.brand {
+  grid-area: brand;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 4px;
+  color: var(--legend-dim);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.brand strong {
+  color: var(--legend);
+  font-weight: 700;
+}
+
+.status {
+  grid-area: status;
+  display: grid;
+  align-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 7px 10px;
+}
+
+.status__line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.status__tag {
+  flex: none;
+  color: var(--accent-soft);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+}
+
+.status__name {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.status__state {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  color: var(--accent-soft);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-shadow: none;
+  transition:
+    color var(--t-med) ease,
+    text-shadow var(--t-med) ease;
+}
+
+.status__state .icon {
+  width: 12px;
+  height: 12px;
+}
+
+.status__state[data-on] {
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(var(--accent-rgb), 0.45);
+}
+
+/* Unlit LCD segment: barely visible until the fade out starts. */
+.status__fade {
+  flex: none;
+  margin-left: auto;
+  color: rgba(var(--accent-rgb), 0.14);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-shadow: none;
+  white-space: nowrap;
+  transition:
+    color var(--t-med) ease,
+    text-shadow var(--t-med) ease;
+}
+
+.status__fade[data-on] {
+  color: var(--accent);
+  text-shadow: 0 0 8px rgba(var(--accent-rgb), 0.5);
+}
+
+.status__time {
+  flex: none;
+  color: var(--accent-soft);
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-shadow: none;
+  transition:
+    color var(--t-med) ease,
+    text-shadow var(--t-med) ease;
+}
+
+.status__time[data-on] {
+  color: var(--accent);
+  text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.45);
+}
+
+.btn--night {
+  grid-area: night;
+  min-height: 48px;
+}
+
+/* ── Mixer ──────────────────────────────────────────────────────────────── */
+
+.mixer {
+  grid-area: mixer;
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mixer__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  min-height: 0;
+}
+
+/* The heartbeat strip is wider: it carries the BPM knob next to its fader. */
+.mixer__row--b {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr);
+}
+
+.strip {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  padding: 7px 5px 5px;
+}
+
+.strip__label {
+  overflow: hidden;
+  color: var(--legend);
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.14em;
+  text-align: center;
+  white-space: nowrap;
+  transition: color var(--t-med) ease;
+}
+
+.strip[data-muted] .strip__label {
+  color: var(--legend-dim);
+}
+
+.strip[data-muted] .fader__index {
+  opacity: 0.35;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7);
+}
+
+.strip__body {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tempo {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  width: clamp(46px, 14vw, 58px);
+}
+
+.tempo__legend {
+  color: var(--legend-dim);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+}
+
+.tempo__readout {
+  width: 100%;
+  padding: 4px 0;
+  font-size: 15px;
+  line-height: 1;
+  text-align: center;
+}
+
+/* ── Master ─────────────────────────────────────────────────────────────── */
+
+.master {
+  grid-area: master;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  grid-template-areas:
+    'head play'
+    'body play';
+  gap: 6px 14px;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 10px;
+}
+
+.master__head {
+  grid-area: head;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.master__legend {
+  color: var(--legend);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+}
+
+.master__value {
+  min-width: 40px;
+  padding: 3px 6px;
+  font-size: 13px;
+  line-height: 1;
+  text-align: right;
+}
+
+.master__body {
+  grid-area: body;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Portrait: the master meter lies along its horizontal fader. */
+.master .meter {
+  flex-direction: row;
+  width: auto;
+  height: 12px;
+  padding: 2px 3px;
+}
+
+/* ── Play / Stop ────────────────────────────────────────────────────────── */
+
+.play {
+  grid-area: play;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 96px;
+  min-height: 92px;
+  margin: 5px;
+  border-radius: 16px;
+  background: radial-gradient(120% 120% at 50% 0%, #2d2d34, #17171b 70%);
+  box-shadow:
+    0 0 0 1px #000,
+    0 0 0 4px #0f0f12,
+    0 0 0 5px rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.5),
+    0 6px 14px rgba(0, 0, 0, 0.6);
+  color: var(--legend);
+  transition:
+    color var(--t-med) ease,
+    text-shadow var(--t-med) ease;
+}
+
+.play:focus-visible {
+  outline-offset: 7px;
+}
+
+/* Light ring: dim when stopped, fully lit while playing. */
+.play::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 2px solid rgba(var(--accent-rgb), 0.26);
+  border-radius: 11px;
+  transition:
+    border-color var(--t-med) ease,
+    box-shadow var(--t-med) ease;
+}
+
+.play:active::before {
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.play[data-playing] {
+  color: var(--accent);
+  text-shadow: 0 0 10px rgba(var(--accent-rgb), 0.6);
+}
+
+.play[data-playing]::before {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 14px rgba(var(--accent-rgb), 0.45),
+    inset 0 0 18px rgba(var(--accent-rgb), 0.2);
+}
+
+.play[data-playing]:active::before {
+  box-shadow:
+    0 0 8px rgba(var(--accent-rgb), 0.3),
+    inset 0 2px 8px rgba(0, 0, 0, 0.8);
+}
+
+.play__icon .icon {
+  width: 32px;
+  height: 32px;
+}
+
+.play[data-playing] .play__icon .icon {
+  filter: drop-shadow(0 0 6px rgba(var(--accent-rgb), 0.6));
+}
+
+.play__label {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+}
+
+/* ── Short portrait screens: give every pixel to the faders ─────────────── */
+
+@media (orientation: portrait) and (max-height: 640px) {
+  .desk {
+    --peek: 0px;
+  }
+
+  .tempo {
+    width: 46px;
+  }
+
+  .tempo__legend {
+    display: none;
+  }
+}
+
+/* ── Narrow phones (≤ 340 px) ───────────────────────────────────────────── */
+
+@media (max-width: 340px) {
+  .desk {
+    --pad: 8px;
+  }
+
+  .strip {
+    padding-inline: 4px;
+  }
+
+  .strip__body {
+    gap: 4px;
+  }
+
+  .meter {
+    width: 8px;
+    padding-inline: 1px;
+  }
+
+  .play {
+    width: 88px;
+  }
+}
+
+/* ── Landscape and wide screens: six strips in a row, master on the right ──
+   Keep this query in sync with WIDE_LAYOUT_QUERY in App.tsx. */
+
+@media (orientation: landscape), (min-width: 700px) {
+  .desk {
+    --pad: 12px;
+    --peek: 0px;
+    max-width: 1180px;
+  }
+
+  .console {
+    grid-template-columns: minmax(0, 1fr) clamp(112px, 16vw, 168px);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      'top master'
+      'mixer master';
+    height: calc(100vh - 16px);
+    height: calc(100dvh - var(--safe-t) - var(--safe-b) - 16px);
+    min-height: 300px;
+    max-height: 600px;
+  }
+
+  .topbar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'brand status night';
+    align-items: center;
+  }
+
+  .brand {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 0 6px 0 2px;
+  }
+
+  .mixer {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.7fr);
+  }
+
+  .mixer__row {
+    display: contents;
+  }
+
+  .tempo {
+    width: clamp(46px, 6vw, 58px);
+  }
+
+  .master {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'head'
+      'body'
+      'play';
+    gap: 8px;
+    align-items: stretch;
+    justify-items: stretch;
+  }
+
+  .master__body {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .master .meter {
+    flex-direction: column-reverse;
+    width: 12px;
+    height: auto;
+    padding: 3px 2px;
+  }
+
+  .play {
+    width: auto;
+    min-height: 78px;
+  }
+}
+
+/* Very short landscape phones: shave the chrome so the faders keep their travel. */
+@media (orientation: landscape) and (max-height: 360px) {
+  .console {
+    gap: 6px;
+  }
+
+  .status {
+    min-height: 48px;
+    padding-block: 4px;
+  }
+
+  .play {
+    gap: 3px;
+    min-height: 66px;
+  }
+
+  .play__icon .icon {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* Small phones on their side (under 620 px wide): six strips only fit with slimmer fader lanes. */
+@media (orientation: landscape) and (max-width: 620px) {
+  .console {
+    grid-template-columns: minmax(0, 1fr) 100px;
+  }
+
+  .master {
+    padding-inline: 6px;
+  }
+
+  .master__legend {
+    letter-spacing: 0.06em;
+  }
+
+  .master__value {
+    min-width: 34px;
+    padding-inline: 4px;
+  }
+
+  .strip {
+    padding-inline: 4px;
+  }
+
+  .strip__body {
+    gap: 4px;
+  }
+
+  .meter {
+    width: 8px;
+    padding-inline: 1px;
+  }
+
+  .mixer .fader--v {
+    min-width: 40px;
+  }
+
+  /* The lane is slimmer than a touch target here; the pad that takes the finger is not.
+     Its neighbours (meter, plate) are not interactive. */
+  .mixer .fader--v .fader__grab {
+    left: -2px;
+    right: -2px;
+  }
+
+  .tempo {
+    width: 44px;
+  }
+}

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Baby Booth</title>
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1b1b21"/>
+      <stop offset="1" stop-color="#0a0a0c"/>
+    </linearGradient>
+    <mask id="crescent">
+      <rect width="512" height="512" fill="#fff"/>
+      <circle cx="328.08" cy="211.48" r="148.4" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#panel)"/>
+  <g fill="#ffb020">
+    <circle cx="256" cy="256" r="175.96" mask="url(#crescent)"/>
+    <rect x="243.28" y="277.2" width="42.4" height="23.32" rx="6.36"/>
+    <rect x="243.28" y="243.28" width="42.4" height="23.32" rx="6.36"/>
+    <rect x="243.28" y="209.36" width="42.4" height="23.32" rx="6.36"/>
+    <rect x="306.88" y="277.2" width="42.4" height="23.32" rx="6.36"/>
+    <rect x="306.88" y="243.28" width="42.4" height="23.32" rx="6.36"/>
+    <rect x="306.88" y="209.36" width="42.4" height="23.32" rx="6.36"/>
+    <rect x="306.88" y="175.44" width="42.4" height="23.32" rx="6.36"/>
+    <rect x="306.88" y="141.52" width="42.4" height="23.32" rx="6.36"/>
+    <rect x="306.88" y="107.6" width="42.4" height="23.32" rx="6.36"/>
+    <rect x="370.48" y="277.2" width="42.4" height="23.32" rx="6.36"/>
+    <rect x="370.48" y="243.28" width="42.4" height="23.32" rx="6.36"/>
+    <rect x="370.48" y="209.36" width="42.4" height="23.32" rx="6.36"/>
+    <rect x="370.48" y="175.44" width="42.4" height="23.32" rx="6.36"/>
+  </g>
+</svg>
