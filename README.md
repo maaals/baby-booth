@@ -94,7 +94,7 @@ Sin repositorio: `npx vercel --prod` desde la carpeta del proyecto.
 
 1. Sube el proyecto a un repositorio de GitHub.
 2. En el repositorio: **Settings → Pages → Source: GitHub Actions**.
-3. Crea el archivo `.github/workflows/deploy.yml` con este contenido y súbelo a la rama `main`:
+3. Sube el código a la rama `main`. El proyecto ya incluye el archivo `.github/workflows/deploy.yml`, que publica la app en cada subida, con este contenido:
 
 ```yaml
 name: Deploy to GitHub Pages
