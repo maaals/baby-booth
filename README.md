@@ -150,7 +150,7 @@ Al publicar una versión nueva, la app instalada la descarga en segundo plano la
 Con la app ya publicada, crea un QR que apunte a su dirección (la `https://…` del despliegue). Dos formas sencillas:
 
 - En Chrome de escritorio: abre la dirección, haz clic derecho sobre la página y elige **Crear código QR para esta página**.
-- Desde la terminal: `npx qrcode -o baby-booth-qr.png "https://tu-direccion"`.
+- Desde la terminal, con el generador incluido en el proyecto (sin instalar nada): `npm run qr -- "https://tu-direccion"`. Crea `baby-booth-qr.png` y `baby-booth-qr.svg` (este último, vectorial, es el mejor para imprimir).
 
 Prueba el QR con un móvil antes de imprimirlo.
 
@@ -226,3 +226,4 @@ src/
 | `npm run preview`   | Sirve `dist/` en local para probar la versión final        |
 | `npm run typecheck` | Solo comprueba los tipos                                   |
 | `npm run icons`     | Regenera iconos y pantallas de inicio (`scripts/gen-icons.mjs`) |
+| `npm run qr -- URL` | Genera el código QR de esa dirección (`scripts/gen-qr.mjs`)      |
